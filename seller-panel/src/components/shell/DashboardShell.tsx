@@ -11,6 +11,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const pathname = usePathname();
   useEffect(() => {
     try {
@@ -52,6 +53,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         brandName={brandName}
         role={session.brandStatus || 'Brand admin'}
         onSignOut={signOut}
+        onCollapsedChange={setSidebarCollapsed}
       />
       <MobileDrawer
         open={mobileOpen}
@@ -60,7 +62,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         role={session.brandStatus || 'Brand admin'}
         onSignOut={signOut}
       />
-      <div className="min-h-screen md:pl-[72px] lg:pl-[280px]">
+      <div className={`min-h-screen transition-[padding] duration-200 motion-reduce:transition-none ${sidebarCollapsed ? 'md:pl-[72px]' : 'md:pl-[280px]'}`}>
         <Topbar onMenu={() => setMobileOpen(true)} />
         <main
           id="main-content"

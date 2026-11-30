@@ -13,3 +13,13 @@
 }
 @layer base { body { @apply min-h-screen bg-bg font-body text-text antialiased; } button, a, input, select, textarea { @apply min-h-11; } :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+
+:root { --token-sidebar-border: var(--token-sidebar-guide); --token-sidebar-badge: color-mix(in srgb, var(--token-on-panel) 18%, transparent); }
+@theme inline { --color-sidebar-border: var(--token-sidebar-border); --color-sidebar-badge: var(--token-sidebar-badge); }
+aside { box-sizing: border-box; overflow-x: hidden; scrollbar-width: none; }
+aside:hover { scrollbar-width: thin; scrollbar-color: var(--token-sidebar-border) transparent; }
+aside::-webkit-scrollbar { width: 0; height: 0; }
+aside:hover::-webkit-scrollbar { width: 6px; }
+aside:hover::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--token-sidebar-border); }
+aside nav { scrollbar-width: none; -ms-overflow-style: none; overflow-x: hidden; }
+aside nav::-webkit-scrollbar { width: 0; height: 0; display: none; }

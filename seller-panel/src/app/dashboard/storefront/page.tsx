@@ -1,2 +1,2 @@
-import { PlaceholderPage } from '@/components/shell/PlaceholderPage';
-export default function StorefrontPage() { return <PlaceholderPage pathname="/dashboard/storefront" />; }
+import { notFound } from 'next/navigation';
+export default function StorefrontPage() { notFound(); }

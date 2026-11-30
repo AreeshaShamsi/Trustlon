@@ -10,8 +10,8 @@ export function PlaceholderPage({ pathname }: { pathname: string }) {
         <div className="max-w-md">
           <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary-soft text-2xl text-primary">âœ¦</div>
           <h2 className="mt-5 font-heading text-xl font-semibold text-panel-deep">{item.label} is ready for your team</h2>
-          <p className="mt-2 text-sm leading-6 text-muted">This workspace will hold {item.description.toLowerCase()}</p>
-          <button type="button" disabled className="mt-6 min-h-11 rounded-xl bg-disabled-bg px-5 text-sm font-semibold text-disabled-text">Coming soon</button>
+          <p className="mt-2 text-sm leading-6 text-muted">This workspace will hold {(item.description ?? item.label).toLowerCase()}</p>
+          <button type="button" disabled className="mt-6 min-h-11 rounded-xl bg-disabled-bg px-5 text-sm font-semibold text-disabled-text">Open workspace</button>
         </div>
       </section>
     </>

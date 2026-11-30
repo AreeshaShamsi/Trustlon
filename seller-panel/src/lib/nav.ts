@@ -1,36 +1,37 @@
 import type { LucideIcon } from 'lucide-react';
-import { Boxes, LayoutDashboard, Network, ReceiptText, Route, Settings, Store, UserRound, Wallet } from 'lucide-react';
+import { Boxes, Briefcase, Footprints, Landmark, LayoutDashboard, LifeBuoy, LineChart, Megaphone, Network, ReceiptText, Route, Settings, ShieldCheck, Users, Wallet, Warehouse, Armchair } from 'lucide-react';
 
 export type Role = 'brand-admin' | 'ops-admin' | 'finance-admin' | 'catalog-admin';
-export type NavItem = { label: string; href: string; icon?: LucideIcon; description: string; children?: NavItem[]; badgeKey?: 'pendingApprovals'; progressKey?: 'accountSetup'; roles?: Role[] };
+export type BadgeKey = 'partnersPending' | 'ordersLate' | 'applications' | 'profileChanges';
+export type NavChild = { label: string; href: string; description?: string; enabled: boolean; badgeKey?: BadgeKey; roles: Role[] };
+export type NavItem = { label: string; href: string; icon: LucideIcon; description?: string; children?: NavChild[]; enabled: boolean; badgeKey?: BadgeKey; roles: Role[] };
+export type NavGroup = { heading?: string; enabled: boolean; items: NavItem[] };
 export const allRoles: Role[] = ['brand-admin', 'ops-admin', 'finance-admin', 'catalog-admin'];
+const child = (label: string, href: string, options: Partial<Pick<NavChild, 'badgeKey' | 'enabled'>> = {}): NavChild => ({ label, href, description: `${label} for your brand.`, enabled: true, roles: allRoles, ...options });
+const item = (label: string, href: string, icon: LucideIcon, description: string, options: Partial<Pick<NavItem, 'children' | 'badgeKey' | 'enabled'>> = {}): NavItem => ({ label, href, icon, description, enabled: true, roles: allRoles, ...options });
+const disabled = { enabled: false } as const;
 
-export const navItems: NavItem[] = [
-  { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, description: 'Multi-channel GMV across B2C, Dealer, Franchise, B2B and Affiliate.', roles: allRoles },
-  { label: 'Master catalog', href: '/dashboard/catalog', icon: Boxes, description: 'B2C MRP, dealer guardrails, B2B MOQ tiers and commission rates.', roles: allRoles },
-  { label: 'Partner provisioning and network', href: '/dashboard/partners', icon: Network, description: 'Provision partners and manage the network across every selling channel.', roles: allRoles, children: [
-    { label: 'All partners directory', href: '/dashboard/partners', description: 'Filter the directory by Dealer, Franchise, B2B or Affiliate.', roles: allRoles },
-    { label: 'Create partner account', href: '/dashboard/partners/create', description: 'A four-step managed provisioning wizard.', roles: allRoles },
-    { label: 'Bulk partner onboarding', href: '/dashboard/partners/bulk', description: 'Upload a CSV or Excel file to onboard partners in bulk.', roles: allRoles },
-    { label: 'Profile update requests', href: '/dashboard/partners/requests', description: 'Review partner profile changes awaiting approval.', badgeKey: 'pendingApprovals', roles: allRoles },
+export const navGroups: NavGroup[] = [
+  { enabled: true, items: [item('Overview', '/dashboard', LayoutDashboard, 'Analytics, KPIs, charts, SLA alerts and approval queue.')] },
+  { heading: 'Sell', enabled: true, items: [
+    item('Catalog and pricing', '/dashboard/catalog', Boxes, 'Master catalog, variants, price lists and channel guardrails', { children: [child('Master catalog and variants', '/dashboard/catalog/master'), child('Categories and attributes', '/dashboard/catalog/categories'), child('Bulk import and export', '/dashboard/catalog/bulk'), child('Price lists', '/dashboard/catalog/price-lists'), child('Dealer price guardrails', '/dashboard/catalog/dealer-guardrails'), child('B2B MOQ price slabs', '/dashboard/catalog/b2b-moq'), child('Affiliate commission per SKU', '/dashboard/catalog/affiliate-commission')] }),
+    item('Orders', '/dashboard/orders', ReceiptText, 'Unified orders, overrides, reassignments and returns', { badgeKey: 'ordersLate', children: [child('Unified orders', '/dashboard/orders/unified'), child('Admin override', '/dashboard/orders/override'), child('Auto-reassigned orders log', '/dashboard/orders/reassigned'), child('Returns and refunds', '/dashboard/orders/returns')] }),
+    item('Routing', '/dashboard/routing', Route, 'Seller ranking, acceptance SLA and delivery rules', { children: [child('Seller ranking weights', '/dashboard/routing/ranking'), child('Acceptance SLA and fallback rules', '/dashboard/routing/sla'), child('Delivery radius and fee slabs', '/dashboard/routing/delivery')] }),
+    item('B2B sales', '/dashboard/b2b', Briefcase, 'RFQs, purchase orders, backorders and credit terms', disabled),
   ] },
-  { label: 'Unified orders and reassignments', href: '/dashboard/orders', icon: ReceiptText, description: 'B2C, hyperlocal, B2B and returns in one operational queue.', roles: allRoles },
-  { label: 'Routing and commission rules', href: '/dashboard/routing', icon: Route, description: 'Seller ranking weights, SLA timers and attribution rules.', roles: allRoles },
-  { label: 'Storefront and merchandising', href: '/dashboard/storefront', icon: Store, description: 'Banners, collections and policy pages for your storefront.', roles: allRoles },
-  { label: 'Finance and split settlements', href: '/dashboard/finance', icon: Wallet, description: 'Split ledger, payouts, COD and B2B credit reconciliation.', roles: allRoles },
-  { label: 'Settings and RBAC', href: '/dashboard/settings', icon: Settings, description: 'Internal team roles, API keys and audit logs.', roles: allRoles },
-  { label: 'Account', href: '/dashboard/account', icon: UserRound, description: 'Complete your account setup and review verified business details.', progressKey: 'accountSetup', roles: allRoles, children: [
-    { label: 'Account overview', href: '/dashboard/account', description: 'Setup progress and verified business profile.', roles: allRoles },
-    { label: 'Upload KYC documents', href: '/dashboard/account/kyc', description: 'Upload PAN, GST, incorporation and ownership proofs.', roles: allRoles },
-    { label: 'Add bank account', href: '/dashboard/account/bank', description: 'Add settlement banking details and a cancelled cheque.', roles: allRoles },
-    { label: 'Set channels and pricing', href: '/dashboard/account/channels', description: 'Choose channels and configure pricing fields.', roles: allRoles },
-    { label: 'Add warehouse', href: '/dashboard/account/warehouse', description: 'Add a dispatch location and fulfilment preferences.', roles: allRoles },
-    { label: 'Upload product catalog', href: '/dashboard/account/catalog-setup', description: 'Upload a CSV catalog and continue to Master catalog.', roles: allRoles },
+  { heading: 'Network', enabled: true, items: [
+    item('Partner network', '/dashboard/partners', Network, 'Applications, partners and performance', { badgeKey: 'partnersPending', children: [child('Applications inbox', '/dashboard/partners/applications', { badgeKey: 'applications' }), child('All partners', '/dashboard/partners/all'), child('Create partner', '/dashboard/partners/create'), child('Bulk onboarding', '/dashboard/partners/bulk'), child('Profile change requests', '/dashboard/partners/requests', { badgeKey: 'profileChanges' }), child('Performance scorecards', '/dashboard/partners/performance')] }),
+    item('Field force', '/dashboard/field-force', Footprints, 'Sales reps, beats and field orders', disabled), item('Brand assets', '/dashboard/assets', Armchair, 'Asset register and partner store assignments', disabled), item('Supply chain', '/dashboard/supply-chain', Warehouse, 'Warehouses, bins, stock and transfers', disabled),
   ] },
+  { heading: 'Money', enabled: true, items: [item('Money', '/dashboard/money', Wallet, 'Split ledger, payouts, reconciliation and invoices', { children: [child('Split ledger and payouts', '/dashboard/money/payouts'), child('COD reconciliation', '/dashboard/money/cod'), child('Receivables ageing', '/dashboard/money/receivables'), child('Invoices and credit notes', '/dashboard/money/invoices')] }), item('GST and tax', '/dashboard/tax', Landmark, 'GST registrations, HSN, e-invoices and reconciliations', disabled)] },
+  { heading: 'Grow', enabled: true, items: [item('Marketing', '/dashboard/marketing', Megaphone, 'Coupons, broadcasts, banners and trade schemes', { children: [child('Coupons with funding split', '/dashboard/marketing/coupons'), child('Notifications and broadcasts', '/dashboard/marketing/notifications'), child('Banners and collections', '/dashboard/marketing/banners'), child('Policy pages', '/dashboard/marketing/policies'), child('Trade schemes and dealer targets', '/dashboard/marketing/schemes'), child('Affiliate programme', '/dashboard/marketing/affiliate')] }), item('Customers', '/dashboard/customers', Users, 'Customer directory, reviews and warranty registrations', { children: [child('Customer directory', '/dashboard/customers/directory'), child('Review moderation', '/dashboard/customers/reviews'), child('Warranty registrations', '/dashboard/customers/warranty')] }), item('Insights', '/dashboard/insights', LineChart, 'Sell-through, distribution and replenishment', disabled)] },
+  { heading: 'Protect', enabled: true, items: [item('Trust', '/dashboard/trust', ShieldCheck, 'Batches, serialization and counterfeit reports', disabled)] },
+  { heading: 'Admin', enabled: true, items: [item('Support', '/dashboard/support', LifeBuoy, 'Support tickets and service workflows', disabled), item('Settings', '/dashboard/settings', Settings, 'Brand profile, team roles, integrations and audit logs', { children: [child('Brand profile and GSTIN', '/dashboard/settings/profile'), child('Team members and roles', '/dashboard/settings/team'), child('API integrations and keys', '/dashboard/settings/api'), child('Activity audit log', '/dashboard/settings/audit'), child('Account setup', '/dashboard/settings/account-setup')] })] },
 ];
-
-export const pendingApprovals = 7;
-export const allNavItems = navItems.flatMap((item) => [item, ...(item.children ?? [])]);
-export function findNavItem(pathname: string) { return allNavItems.filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)).sort((a, b) => b.href.length - a.href.length)[0] ?? navItems[0]; }
-export function isNavItemActive(item: NavItem, pathname: string) { return pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(`${item.href}/`)); }
-export function parentFor(pathname: string) { return navItems.find((item) => item.children?.some((child) => isNavItemActive(child, pathname))); }
+export function getVisibleNav() { return navGroups.filter((group) => group.enabled).map((group) => ({ ...group, items: group.items.filter((entry) => entry.enabled).map((entry) => ({ ...entry, children: entry.children?.filter((childEntry) => childEntry.enabled) })) })); }
+export const navItems = getVisibleNav().flatMap((group) => group.items);
+export const badgeCounts: Record<BadgeKey, number> = { partnersPending: 7, ordersLate: 3, applications: 7, profileChanges: 4 };
+export const allNavItems = navItems.flatMap((entry) => [entry, ...(entry.children ?? [])]);
+export function findNavItem(pathname: string) { return allNavItems.filter((entry) => pathname === entry.href || pathname.startsWith(`${entry.href}/`)).sort((a, b) => b.href.length - a.href.length)[0] ?? navItems[0]; }
+export function isNavItemActive(item: { href: string }, pathname: string) { return pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(`${item.href}/`)); }
+export function parentFor(pathname: string) { return navItems.find((entry) => entry.children?.some((entry) => isNavItemActive(entry, pathname))); }
