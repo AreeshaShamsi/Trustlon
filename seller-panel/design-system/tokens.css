@@ -1,0 +1,2 @@
+/* Compatibility entrypoint. Color tokens for the seller-panel live in src/app/globals.css. */
+@import '../src/app/globals.css';

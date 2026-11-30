@@ -1,0 +1,1 @@
+export function Badge({ count, label = `${count} pending approvals` }: { count: number; label?: string }) { return <span aria-label={label} className="inline-flex min-w-6 items-center justify-center rounded-pill bg-badge px-2 py-0.5 text-xs font-bold text-on-accent">{count > 99 ? '99+' : count}</span>; }
