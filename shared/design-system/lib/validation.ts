@@ -1,4 +1,4 @@
-import { toE164, type CountryCode } from '@/lib/phone';
+import { toE164, type CountryCode } from './phone';
 
 /**
  * Field rules shared by every form in the storefront. The API checks the same rules, so a value

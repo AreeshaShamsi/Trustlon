@@ -15,6 +15,8 @@
     "test:product": "node --test tests/product.test.cjs"
   },
   "dependencies": {
+    "@trustlon/design-system": "*",
+    "@trustlon/shared": "*",
     "@hookform/resolvers": "^3.10.0",
     "libphonenumber-js": "^1.11.17",
     "next": "^15.5.0",

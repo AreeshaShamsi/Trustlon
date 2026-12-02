@@ -1,8 +1,8 @@
 'use client';
 
 import { forwardRef, useId, useMemo } from 'react';
-import { countryOptions, type CountryCode } from '@/lib/phone';
-import { phoneDigits } from '@/lib/validation';
+import { countryOptions, type CountryCode } from '../../lib/phone';
+import { phoneDigits } from '../../lib/validation';
 import { cn as cx } from '../../utils/cn';
 import { Field } from '../Field';
 import { ListSelect } from '../ListSelect';

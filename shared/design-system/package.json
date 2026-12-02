@@ -1,0 +1,31 @@
+{
+  "name": "@trustlon/design-system",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./tokens": "./tokens/index.ts",
+    "./tokens/semantic": "./tokens/semantic.ts",
+    "./styles": "./styles/index.ts",
+    "./index.css": "./styles/tokens/index.css",
+    "./theme.css": "./styles/tokens/theme.css",
+    "./base.css": "./styles/tokens/base.css",
+    "./variants.css": "./styles/tokens/variants.css",
+    "./utilities.css": "./styles/utilities.css",
+    "./layouts": "./layouts/index.ts",
+    "./components": "./components/index.ts",
+    "./utilities": "./utils/cn.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "next": ">=14",
+    "react": ">=18",
+    "react-dom": ">=18",
+    "lucide-react": ">=0.400.0"
+  }
+}

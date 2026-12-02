@@ -1,12 +1,5 @@
-export type SubDealerStatus = 'Active' | 'Pending' | 'Paused' | 'Suspended';
-export type VerificationStatus = 'Verified' | 'Pending' | 'Rejected';
-export type SubDealer = {
-  id: string; business: string; owner: string; mobile: string; email: string; gstin: string;
-  gstStatus: VerificationStatus; city: string; state: string; pin: string; skus: number;
-  orders: number; sales: number; performance: number; status: SubDealerStatus; registered: string;
-  type: 'Authorized dealer' | 'Franchise store'; stock: number; pendingOrders: number; outstanding: number;
-};
-export type ProfileRequest = { id: string; dealer: string; field: string; oldValue: string; newValue: string; date: string; status: 'Pending' | 'Approved' | 'Rejected' };
+import type { ProfileRequest, SubDealer } from '@trustlon/shared';
+export type { ProfileRequest, SubDealer, SubDealerStatus, VerificationStatus } from '@trustlon/shared';
 
 export const subDealerSeed: SubDealer[] = [
   { id: 'SD-1001', business: 'Northstar Retail Hub', owner: 'Ananya Rao', mobile: '+91 98765 12001', email: 'ananya@northstar.example', gstin: '29AABCN1234K1Z6', gstStatus: 'Verified', city: 'Bengaluru', state: 'Karnataka', pin: '560001', skus: 84, orders: 1284, sales: 1840000, performance: 94, status: 'Active', registered: '12 Jun 2025', type: 'Authorized dealer', stock: 612, pendingOrders: 18, outstanding: 124000 },

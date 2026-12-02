@@ -5,6 +5,7 @@ import { backendUrl } from './src/lib/api-url';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  transpilePackages: ['@trustlon/design-system', '@trustlon/shared'],
   async rewrites() {
     return [{ source: '/api/v1/:path*', destination: backendUrl('/:path*') }];
   },

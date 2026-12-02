@@ -1,4 +1,4 @@
-import { brandColorVars, defaultBrandColors, type BrandColor } from '@/design-system/tokens/colors';
+import { brandColorVars, defaultBrandColors, type BrandColor } from './tokens/colors';
 
 /** Theme as returned by GET /site/config (edited in Admin › Settings › Theme). */
 export interface SiteTheme {

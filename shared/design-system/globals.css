@@ -1,1 +1,2 @@
-@import '../src/app/globals.css';
+@import './styles/tokens/index.css';
+@import './styles/utilities.css';

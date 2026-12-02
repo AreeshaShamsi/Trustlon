@@ -1,4 +1,0 @@
-@import 'tailwindcss';
-@import '@trustlon/design-tokens/index.css';
-@source '../../../../packages/ui/src';
-aside, nav { scrollbar-width: thin; scrollbar-color: var(--color-sidebar-border) transparent; overflow-x: hidden; }

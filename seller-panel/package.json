@@ -6,9 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@trustlon/design-system": "*",
+    "@trustlon/shared": "*",
     "@hookform/resolvers": "^7.0.7",
     "@tanstack/react-query": "^5.108.1",
     "axios": "^1.21.1",

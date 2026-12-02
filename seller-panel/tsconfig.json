@@ -24,14 +24,13 @@
     ],
     "paths": {
       "@/design-system": [
-        "./design-system/index.ts"
+        "../shared/design-system/index.ts"
       ],
       "@/design-system/*": [
-        "./design-system/*"
+        "../shared/design-system/*"
       ],
       "@/lib/*": [
-        "./src/lib/*",
-        "./design-system/lib/*"
+        "./src/lib/*"
       ],
       "@/*": [
         "./src/*"

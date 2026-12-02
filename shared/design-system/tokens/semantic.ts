@@ -1,11 +1,15 @@
 export const designTokens = {
   color: {
+    bg: 'var(--color-bg)',
+    surface: 'var(--color-surface)',
     panel: 'var(--color-panel)',
     panelDeep: 'var(--color-panel-deep)',
     onPanel: 'var(--color-on-panel)',
     onPanelMuted: 'var(--color-on-panel-muted)',
     focus: 'var(--color-focus)',
     warning: 'var(--color-warning)',
+    success: 'var(--color-success)',
+    error: 'var(--color-error)',
   },
   sidebar: {
     background: 'var(--color-sidebar)',

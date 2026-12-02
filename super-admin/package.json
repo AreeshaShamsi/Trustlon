@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@trustlon/design-system": "*",
+    "@trustlon/shared": "*",
     "libphonenumber-js": "^1.11.17",
     "next": "^15.5.0",
     "react": "^19.1.0",
