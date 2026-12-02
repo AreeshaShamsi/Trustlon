@@ -50,20 +50,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
       <Sidebar
-        brandName={brandName}
-        role={session.brandStatus || 'Brand admin'}
-        onSignOut={signOut}
         onCollapsedChange={setSidebarCollapsed}
       />
       <MobileDrawer
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
-        brandName={brandName}
-        role={session.brandStatus || 'Brand admin'}
-        onSignOut={signOut}
       />
-      <div className={`min-h-screen transition-[padding] duration-200 motion-reduce:transition-none ${sidebarCollapsed ? 'md:pl-[72px]' : 'md:pl-[280px]'}`}>
-        <Topbar onMenu={() => setMobileOpen(true)} />
+      <div className={`min-h-screen transition-[padding] duration-200 motion-reduce:transition-none ${sidebarCollapsed ? 'md:pl-[72px]' : 'md:pl-[264px]'}`}>
+        <Topbar onMenu={() => setMobileOpen(true)} brandName={brandName} role={session.brandStatus || 'Brand admin'} onSignOut={signOut} />
         <main
           id="main-content"
           className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-10 lg:py-10"

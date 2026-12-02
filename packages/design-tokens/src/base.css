@@ -1,0 +1,17 @@
+@layer base {
+  body { min-height: 100vh; background: var(--color-bg); color: var(--color-text); }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+}
+
+.sidebar-surface {
+  background-color: var(--color-sidebar);
+  background-image: linear-gradient(to bottom, var(--color-sidebar), var(--color-sidebar-deep));
+  color: var(--color-on-panel);
+}
+
+.sidebar-surface nav button[aria-label^="Collapse"],
+.sidebar-surface nav button[aria-label^="Expand"] { transform: translateX(-0.25rem); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

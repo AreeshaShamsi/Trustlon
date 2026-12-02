@@ -1,0 +1,4 @@
+import { notFound } from 'next/navigation';
+import { PageHeader } from '@trustlon/ui/shell';
+import { findNav, type PartnerType } from '@/lib/nav';
+export default async function Placeholder({ params }: { params: Promise<{ slug: string[] }> }) { const { slug } = await params; const pathname = `/${slug.join('/')}`; const item = findNav(pathname, 'dealer' as PartnerType); if (!item) notFound(); return <><PageHeader title={item.label} description={item.description} /><section className="grid min-h-72 place-items-center rounded-card border border-dashed border-border bg-surface p-8 text-center"><div><h2 className="font-heading text-xl font-semibold">{item.label}</h2><p className="mt-2 text-sm text-muted">This partner workspace will be available here.</p><button type="button" disabled className="mt-6 min-h-11 rounded-xl bg-border px-4 text-sm font-semibold text-muted">Action unavailable</button></div></section></>; }

@@ -23,3 +23,14 @@ aside:hover::-webkit-scrollbar { width: 6px; }
 aside:hover::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--token-sidebar-border); }
 aside nav { scrollbar-width: none; -ms-overflow-style: none; overflow-x: hidden; }
 aside nav::-webkit-scrollbar { width: 0; height: 0; display: none; }
+:root { --token-sidebar-surface: linear-gradient(180deg, var(--token-panel), var(--token-panel-deep)); --token-sidebar-border: var(--token-sidebar-guide); --token-sidebar-icon: var(--token-on-panel-muted); --token-sidebar-label: var(--token-on-panel-muted); --token-sidebar-on-active: var(--token-on-panel); --token-sidebar-badge: var(--token-sidebar-active); --token-sidebar-on-badge: var(--token-on-panel); }
+@theme inline { --color-sidebar-border: var(--token-sidebar-border); --color-sidebar-hover: var(--token-sidebar-hover); --color-sidebar-icon: var(--token-sidebar-icon); --color-sidebar-label: var(--token-sidebar-label); --color-sidebar-active: var(--token-sidebar-active); --color-sidebar-on-active: var(--token-sidebar-on-active); --color-sidebar-badge: var(--token-sidebar-badge); --color-sidebar-on-badge: var(--token-sidebar-on-badge); }
+.sidebar-surface { background-color: var(--token-panel); background-image: linear-gradient(to bottom, var(--token-panel), var(--token-panel-deep)); color: var(--token-on-panel); }
+.sidebar-surface nav button[aria-label^="Collapse"], .sidebar-surface nav button[aria-label^="Expand"] { transform: translateX(-0.25rem); }
+.menu-item { display: block; min-height: 2.75rem; width: 100%; border-radius: .5rem; padding: .5rem .75rem; text-align: left; font-size: .875rem; }
+.menu-item:hover { background: var(--color-primary-soft); }
+.menu-item:disabled { cursor: not-allowed; opacity: .5; }
+.mt-6.grid.gap-6.xl\:grid-cols-2 { width: 100%; grid-template-columns: minmax(0, 1fr); }
+.mt-6.grid.gap-6.xl\:grid-cols-2 > section { min-width: 0; }
+.mt-6.grid.gap-6.xl\:grid-cols-2 tbody tr { transition: background-color .15s ease; }
+.mt-6.grid.gap-6.xl\:grid-cols-2 tbody tr:hover { background: var(--color-primary-soft); }

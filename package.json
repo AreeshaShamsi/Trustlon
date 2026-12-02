@@ -3,11 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "Trustlon Marketplace monorepo",
-  "workspaces": [
-    "backend",
-    "storefront",
-    "super-admin"
-  ],
+  "workspaces": ["backend", "storefront", "super-admin", "apps/*", "packages/*"],
   "engines": {
     "node": ">=20.11"
   },
@@ -19,6 +15,9 @@
     "dev:api": "npm run start:dev -w backend",
     "dev:storefront": "npm run dev -w storefront",
     "dev:super-admin": "npm run dev -w super-admin",
+    "dev:partner": "npm run dev -w @trustlon/partner-portal",
+    "tokens:check": "node scripts/tokens-check.cjs",
+    "lint": "npm run lint --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
