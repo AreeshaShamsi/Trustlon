@@ -1,0 +1,2 @@
+export function formatINR(valuePaise: number, shorthand = false) { const value = valuePaise / 100; if (shorthand && value >= 10000000) return `₹${(value / 10000000).toFixed(1)} Cr`; if (shorthand && value >= 100000) return `₹${(value / 100000).toFixed(1)} L`; return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value); }
+export function formatIndianNumber(value: number) { return new Intl.NumberFormat('en-IN').format(value); }

@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function DashboardNotFound() { return <section className="grid min-h-[60vh] place-items-center text-center"><div><p className="text-sm font-semibold text-accent">404</p><h1 className="mt-2 font-heading text-3xl font-semibold text-panel-deep">Dashboard page not found</h1><p className="mt-3 text-muted">That workspace route does not exist.</p><Link href="/dashboard" className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-primary px-5 font-semibold text-on-primary">Back to dashboard</Link></div></section>; }

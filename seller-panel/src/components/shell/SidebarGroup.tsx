@@ -1,0 +1,12 @@
+'use client';
+import { ChevronDown } from 'lucide-react';
+import type { NavItem } from '@/lib/nav';
+import { isNavItemActive } from '@/lib/nav';
+import { SidebarItem } from './SidebarItem';
+
+export function SidebarGroup({ item, pathname, collapsed, open, onToggle, onNavigate, flyoutOpen, onFlyout }: { item: NavItem; pathname: string; collapsed: boolean; open: boolean; onToggle: () => void; onNavigate?: () => void; flyoutOpen: boolean; onFlyout: (open: boolean) => void }) {
+  const direct = pathname === item.href;
+  const childActive = item.children?.some((child) => isNavItemActive(child, pathname));
+  const controlsId = `nav-${item.href.replaceAll('/', '-')}-children`;
+  return <li className="relative" onMouseLeave={() => collapsed && onFlyout(false)}><div className={`relative flex h-11 min-w-0 items-center rounded-[10px] ${!collapsed && childActive && !direct ? 'bg-sidebar-hover' : ''}`} onMouseEnter={() => collapsed && onFlyout(true)}><SidebarItem item={item} pathname={pathname} collapsed={collapsed} activeOverride={direct} onNavigate={onNavigate} onOpenFlyout={() => onFlyout(true)} />{!collapsed && <button type="button" aria-expanded={open} aria-controls={controlsId} aria-label={`${open ? 'Collapse' : 'Expand'} ${item.label}`} onClick={onToggle} className="absolute right-5 grid size-8 shrink-0 place-items-center rounded-lg text-sidebar-icon transition-transform duration-150 hover:bg-sidebar-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"><ChevronDown size={16} className={open ? 'rotate-180 transition-transform duration-150' : 'transition-transform duration-150'} /></button>}</div>{!collapsed && <div id={controlsId} className={`grid overflow-hidden transition-[grid-template-rows] duration-200 motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}><ul className="min-h-0 pl-3" aria-label={`${item.label} links`}><li className="border-l border-sidebar-border pl-2">{item.children?.map((child) => <SidebarItem key={child.href} item={child} pathname={pathname} child onNavigate={onNavigate} />)}</li></ul></div>}{collapsed && flyoutOpen && <div className="absolute left-full top-0 z-50 ml-3 w-72 rounded-xl border border-border bg-surface p-3 text-text shadow-card" onMouseEnter={() => onFlyout(true)} onMouseLeave={() => onFlyout(false)}><p className="px-3 pb-2 text-xs font-semibold text-muted">{item.label}</p><ul className="grid gap-1">{item.children?.map((child) => <li key={child.href}><SidebarItem item={child} pathname={pathname} onNavigate={onNavigate} /></li>)}</ul></div>}</li>;
+}

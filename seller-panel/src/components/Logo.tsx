@@ -1,0 +1,3 @@
+export function Logo({ inverse = false, compact = false }: { inverse?: boolean; compact?: boolean }) {
+  return <div className={`flex items-center gap-2 font-heading text-xl font-semibold tracking-tight ${inverse ? 'text-on-panel' : 'text-panel-deep'}`} aria-label="Trustlon"><span className="grid size-9 shrink-0 place-items-center rounded-xl border border-accent text-accent"><svg viewBox="0 0 32 32" className="size-6" aria-hidden="true"><path d="M16 4.8 25 8v6.8c0 5.8-3.7 10.2-9 12.4-5.3-2.2-9-6.6-9-12.4V8l9-3.2Z" fill="none" stroke="currentColor" strokeWidth="2"/><path d="m11.4 15.9 3 3 6.2-6.2" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2"/></svg></span>{!compact && <span>Trustlon</span>}</div>;
+}

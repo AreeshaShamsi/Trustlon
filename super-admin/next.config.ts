@@ -9,6 +9,7 @@ const storefrontUrl =
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  transpilePackages: ['@trustlon/design-system', '@trustlon/shared'],
   async rewrites() {
     return [
       { source: '/api/v1/:path*', destination: `${apiUrl}/api/v1/:path*` },

@@ -1,5 +1,5 @@
 import type { Config } from 'tailwindcss';
-import { colors, typography, spacing, radius, shadows } from './src/design-system/tokens';
+import { colors, typography, spacing, radius, shadows } from '@trustlon/design-system/tokens';
 
 export default {
   content: ['./src/**/*.{ts,tsx}'],

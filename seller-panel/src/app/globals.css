@@ -1,0 +1,21 @@
+@import "tailwindcss";
+@import "@trustlon/design-system/index.css";
+@source "../../../shared/design-system";
+@source "../../src";
+@layer base { body { @apply min-h-screen bg-bg font-body text-text antialiased; } button, a, input, select, textarea { @apply min-h-11; } }
+aside { box-sizing: border-box; overflow-x: hidden; scrollbar-width: none; }
+aside:hover { scrollbar-width: thin; scrollbar-color: var(--color-sidebar-thumb) transparent; }
+aside::-webkit-scrollbar { width: 0; height: 0; }
+aside:hover::-webkit-scrollbar { width: 6px; }
+aside:hover::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--color-sidebar-thumb); }
+aside nav { scrollbar-width: none; -ms-overflow-style: none; overflow-x: hidden; }
+aside nav::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.sidebar-surface { background-color: var(--color-sidebar); background-image: linear-gradient(to bottom, var(--color-sidebar), var(--color-sidebar-deep)); color: var(--color-on-panel); }
+.sidebar-surface nav button[aria-label^="Collapse"], .sidebar-surface nav button[aria-label^="Expand"] { transform: translateX(-0.25rem); }
+.menu-item { display: block; min-height: 2.75rem; width: 100%; border-radius: .5rem; padding: .5rem .75rem; text-align: left; font-size: .875rem; }
+.menu-item:hover { background: var(--color-primary-soft); }
+.menu-item:disabled { cursor: not-allowed; opacity: .5; }
+.mt-6.grid.gap-6.xl\:grid-cols-2 { width: 100%; grid-template-columns: minmax(0, 1fr); }
+.mt-6.grid.gap-6.xl\:grid-cols-2 > section { min-width: 0; }
+.mt-6.grid.gap-6.xl\:grid-cols-2 tbody tr { transition: background-color .15s ease; }
+.mt-6.grid.gap-6.xl\:grid-cols-2 tbody tr:hover { background: var(--color-primary-soft); }
