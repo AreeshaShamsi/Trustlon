@@ -21,6 +21,7 @@ import {
   YAxis,
 } from 'recharts';
 import { PageHeader } from '@/components/shell/PageHeader';
+import { DataTable } from '@trustlon/design-system/components';
 import { accountStorageKey, completedAccountCount } from '@/lib/account';
 import {
   channels,
@@ -71,31 +72,22 @@ function EmptyChart() {
   );
 }
 function ChartTable({ rows }: { rows: Record<string, unknown>[] }) {
+  const keys = Object.keys(rows[0] ?? {});
   return (
-    <div className="max-h-72 overflow-auto rounded-xl border border-border">
-      <table className="w-full min-w-max text-left text-sm">
-        <thead className="sticky top-0 bg-bg text-xs text-muted">
-          <tr>
-            {Object.keys(rows[0] ?? {}).map((key) => (
-              <th key={key} className="px-3 py-2 font-semibold">
-                {key}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, index) => (
-            <tr key={index} className="border-t border-border">
-              {Object.keys(rows[0] ?? {}).map((key) => (
-                <td key={key} className="px-3 py-2 text-text">
-                  {String(row[key] ?? '')}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <DataTable<Record<string, unknown>>
+      caption="Analytics data"
+      rows={rows}
+      rowKey={(row) => JSON.stringify(row)}
+      columns={keys.map((key) => ({
+        key,
+        header: key,
+        cell: (row) => String(row[key] ?? ''),
+        sortValue: (row) => {
+          const value = row[key];
+          return typeof value === 'string' || typeof value === 'number' ? value : String(value ?? '');
+        },
+      }))}
+    />
   );
 }
 function ChartCard({

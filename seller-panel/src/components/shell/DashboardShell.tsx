@@ -60,7 +60,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <Topbar onMenu={() => setMobileOpen(true)} brandName={brandName} role={session.brandStatus || 'Brand admin'} onSignOut={signOut} />
         <main
           id="main-content"
-          className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-10 lg:py-10"
+          className="box-border min-w-0 w-full px-6 py-7 lg:py-10"
         >
           {children}
         </main>

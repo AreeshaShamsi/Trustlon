@@ -25,6 +25,10 @@
     "test": "npm run test --workspaces --if-present",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md}\""
   },
+  "dependencies": {
+    "ag-grid-community": "^36.3.0",
+    "ag-grid-react": "^36.3.0"
+  },
   "devDependencies": {
     "prettier": "^3.3.3"
   }

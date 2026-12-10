@@ -14,6 +14,10 @@ import {
 import { Dialog, focusRing } from '@/design-system';
 import { cn } from '@/design-system/utils/cn';
 import { humanize } from '@/lib/format';
+import {
+  DataTable as SharedDataTable,
+  type DataTableColumn,
+} from '@trustlon/design-system/components';
 
 /* Buttons that size to their content (the design-system Button is full width for forms). */
 
@@ -446,7 +450,7 @@ export function Toolbar({ children }: { children: React.ReactNode }) {
   );
 }
 
-/* Tables: a table on wider screens, stacked cards on phones. */
+/* Tables are rendered by the shared AG Grid implementation. */
 
 export interface Column<T> {
   key: string;
@@ -475,99 +479,15 @@ export function DataTable<T>({
   empty?: React.ReactNode;
   caption: string;
 }) {
-  if (rows.length === 0) return <>{empty ?? <EmptyState title="Nothing here yet" />}</>;
-  const primary = columns.find((c) => c.primary) ?? columns[0];
   return (
-    <>
-      <div className="hidden overflow-x-auto rounded-lg border border-slate-200 bg-white md:block">
-        <table className="w-full text-left text-sm">
-          <caption className="sr-only">{caption}</caption>
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-            <tr>
-              {columns.map((column) => (
-                <th
-                  key={column.key}
-                  scope="col"
-                  className={cn(
-                    'px-4 py-3 font-semibold',
-                    column.align === 'end' && 'text-end',
-                    column.className,
-                  )}
-                >
-                  {column.header}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {rows.map((row) => (
-              <tr key={rowKey(row)} className="align-top hover:bg-slate-50/60">
-                {columns.map((column) => (
-                  <td
-                    key={column.key}
-                    className={cn(
-                      'px-4 py-3',
-                      column.align === 'end' && 'text-end',
-                      column.className,
-                    )}
-                  >
-                    {column === primary && rowHref ? (
-                      <Link
-                        href={rowHref(row)}
-                        className={cn(
-                          'rounded font-medium text-navy hover:text-teal-600 hover:underline',
-                          focusRing,
-                        )}
-                      >
-                        {column.cell(row)}
-                      </Link>
-                    ) : (
-                      column.cell(row)
-                    )}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <ul className="space-y-2 md:hidden" aria-label={caption}>
-        {rows.map((row) => {
-          const body = (
-            <>
-              <div className="font-medium text-navy">{primary.cell(row)}</div>
-              <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
-                {columns
-                  .filter((c) => c !== primary && !c.hideOnMobile)
-                  .map((column) => (
-                    <div key={column.key} className="min-w-0">
-                      <dt className="text-slate-500">{column.header}</dt>
-                      <dd className="break-words text-navy">{column.cell(row)}</dd>
-                    </div>
-                  ))}
-              </dl>
-            </>
-          );
-          return (
-            <li key={rowKey(row)}>
-              {rowHref ? (
-                <Link
-                  href={rowHref(row)}
-                  className={cn(
-                    'block rounded-lg border border-slate-200 bg-white p-3 hover:border-teal',
-                    focusRing,
-                  )}
-                >
-                  {body}
-                </Link>
-              ) : (
-                <div className="rounded-lg border border-slate-200 bg-white p-3">{body}</div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </>
+    <SharedDataTable
+      caption={caption}
+      rows={rows}
+      rowKey={rowKey}
+      rowHref={rowHref}
+      empty={empty ?? <EmptyState title="Nothing here yet" />}
+      columns={columns as Array<DataTableColumn<T>>}
+    />
   );
 }
 

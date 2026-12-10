@@ -10,13 +10,32 @@
     "./tokens": "./tokens/index.ts",
     "./tokens/semantic": "./tokens/semantic.ts",
     "./styles": "./styles/index.ts",
-    "./index.css": "./styles/tokens/index.css",
-    "./theme.css": "./styles/tokens/theme.css",
-    "./base.css": "./styles/tokens/base.css",
-    "./variants.css": "./styles/tokens/variants.css",
-    "./utilities.css": "./styles/utilities.css",
+    "./index.css": {
+      "style": "./styles/tokens/index.css",
+      "default": "./styles/tokens/index.css"
+    },
+    "./theme.css": {
+      "style": "./styles/tokens/theme.css",
+      "default": "./styles/tokens/theme.css"
+    },
+    "./base.css": {
+      "style": "./styles/tokens/base.css",
+      "default": "./styles/tokens/base.css"
+    },
+    "./variants.css": {
+      "style": "./styles/tokens/variants.css",
+      "default": "./styles/tokens/variants.css"
+    },
+    "./utilities.css": {
+      "style": "./styles/utilities.css",
+      "default": "./styles/utilities.css"
+    },
     "./layouts": "./layouts/index.ts",
     "./components": "./components/index.ts",
+    "./data-grid.css": {
+      "style": "./styles/data-grid.css",
+      "default": "./styles/data-grid.css"
+    },
     "./utilities": "./utils/cn.ts"
   },
   "scripts": {

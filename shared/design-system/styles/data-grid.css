@@ -1,0 +1,46 @@
+.trustlon-data-grid {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border, #e6e3de);
+  border-radius: 0.75rem;
+  background: var(--color-surface, #fff);
+}
+
+.trustlon-data-grid .ag-root-wrapper {
+  min-width: 0;
+  border: 0;
+  border-radius: inherit;
+}
+
+.trustlon-data-grid .ag-header-cell-text {
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+.trustlon-data-grid__cell--end {
+  text-align: end;
+}
+
+.trustlon-data-grid__primary-link {
+  color: var(--color-navy, var(--color-primary, #283878));
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.trustlon-data-grid__primary-link:hover {
+  color: var(--color-teal, #0f766e);
+  text-decoration: underline;
+}
+
+.trustlon-data-grid__empty,
+.trustlon-data-grid--loading {
+  display: grid;
+  min-height: 10rem;
+  place-items: center;
+  padding: 1.5rem;
+  color: var(--color-muted, #5f5b58);
+  text-align: center;
+}

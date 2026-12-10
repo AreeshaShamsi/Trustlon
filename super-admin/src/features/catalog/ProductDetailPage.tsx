@@ -15,6 +15,7 @@ import {
   useAction,
 } from '@/components/ui';
 import { ListSelect } from '@/design-system';
+import { DataTable } from '@trustlon/design-system/components';
 import { useAuth } from '@/features/auth/auth-provider';
 import { apiFetch } from '@/lib/http';
 import { date, dateTime, humanize, money } from '@/lib/format';
@@ -148,32 +149,37 @@ export function ProductDetailPage({ id }: { id: string }) {
               description={`Submitted ${dateTime(pending.submittedAt)}`}
               padded={false}
             >
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs text-slate-500">
-                    <tr>
-                      <th className="px-4 py-2 font-semibold">Field</th>
-                      <th className="px-4 py-2 font-semibold">Now</th>
-                      <th className="px-4 py-2 font-semibold">Proposed</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {pending.changes.map((c) => (
-                      <tr key={c.field} className="align-top">
-                        <td className="px-4 py-2 font-medium text-navy">
-                          {FIELD_LABELS[c.field] ?? c.field}
-                        </td>
-                        <td className="px-4 py-2 text-slate-500 line-through decoration-red-400">
-                          {showValue(c.field, c.before)}
-                        </td>
-                        <td className="bg-teal-50/60 px-4 py-2 text-navy">
-                          {showValue(c.field, c.after)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <DataTable
+                caption="Changes in this edit"
+                rows={pending.changes}
+                rowKey={(change) => change.field}
+                columns={[
+                  {
+                    key: 'field',
+                    header: 'Field',
+                    primary: true,
+                    cell: (change) => FIELD_LABELS[change.field] ?? change.field,
+                  },
+                  {
+                    key: 'before',
+                    header: 'Now',
+                    cell: (change) => (
+                      <span className="text-slate-500 line-through decoration-red-400">
+                        {showValue(change.field, change.before)}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: 'after',
+                    header: 'Proposed',
+                    cell: (change) => (
+                      <span className="rounded bg-teal-50/60 px-1 text-navy">
+                        {showValue(change.field, change.after)}
+                      </span>
+                    ),
+                  },
+                ]}
+              />
             </Card>
           )}
           <Card title="Listing preview">

@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { focusRing } from '@/design-system';
 import { cn } from '@/design-system/utils/cn';
+import { DataTable } from '@trustlon/design-system/components';
 import { count, date, money, moneyCompact } from '@/lib/format';
 
 export interface DayPoint {
@@ -71,28 +72,35 @@ export function SalesChart({ points }: { points: DayPoint[] }) {
       </div>
 
       {table ? (
-        <div className="max-h-72 overflow-auto rounded-lg border border-slate-200">
-          <table className="w-full text-left text-xs">
-            <thead className="sticky top-0 bg-slate-50 text-slate-500">
-              <tr>
-                <th className="px-3 py-2 font-semibold">Day</th>
-                <th className="px-3 py-2 text-end font-semibold">Trustlon brand</th>
-                <th className="px-3 py-2 text-end font-semibold">Third-party</th>
-                <th className="px-3 py-2 text-end font-semibold">Orders</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 tabular-nums">
-              {points.map((p) => (
-                <tr key={p.day}>
-                  <td className="px-3 py-1.5">{date(p.day)}</td>
-                  <td className="px-3 py-1.5 text-end">{money(p.ownPaise)}</td>
-                  <td className="px-3 py-1.5 text-end">{money(p.thirdPartyPaise)}</td>
-                  <td className="px-3 py-1.5 text-end">{count(p.orders)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption="Sales by day"
+          rows={points}
+          rowKey={(point) => point.day}
+          columns={[
+            { key: 'day', header: 'Day', cell: (point) => date(point.day) },
+            {
+              key: 'ownPaise',
+              header: 'Trustlon brand',
+              align: 'end',
+              sortValue: (point) => point.ownPaise,
+              cell: (point) => money(point.ownPaise),
+            },
+            {
+              key: 'thirdPartyPaise',
+              header: 'Third-party',
+              align: 'end',
+              sortValue: (point) => point.thirdPartyPaise,
+              cell: (point) => money(point.thirdPartyPaise),
+            },
+            {
+              key: 'orders',
+              header: 'Orders',
+              align: 'end',
+              sortValue: (point) => point.orders,
+              cell: (point) => count(point.orders),
+            },
+          ]}
+        />
       ) : (
         <div className="relative">
           <svg

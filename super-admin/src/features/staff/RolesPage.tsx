@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Badge, Btn, Card, ErrorState, Loading, PageHeader, useAction } from '@/components/ui';
 import { ListSelect } from '@/design-system';
+import { DataTable } from '@trustlon/design-system/components';
 import { cn } from '@/design-system/utils/cn';
 import { useAuth } from '@/features/auth/auth-provider';
 import { apiFetch } from '@/lib/http';
@@ -59,6 +60,8 @@ export function RolesPage() {
     JSON.stringify([...draft].sort()) !== JSON.stringify([...current.permissions].sort());
   const toggle = (perm: string) =>
     setDraft((d) => (d.includes(perm) ? d.filter((p) => p !== perm) : [...d, perm]));
+  const modules = data?.modules ?? [];
+  const actions = data?.actions ?? [];
 
   return (
     <div>
@@ -87,57 +90,42 @@ export function RolesPage() {
         </div>
       </div>
       <Card padded={false}>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[36rem] text-sm">
-            <caption className="sr-only">Permissions for {humanize(role)}</caption>
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <th scope="col" className="px-4 py-3 text-start font-semibold">
-                  Module
-                </th>
-                {data.actions.map((a) => (
-                  <th key={a} scope="col" className="px-3 py-3 text-center font-semibold">
-                    {humanize(a)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {data.modules.map((m) => (
-                <tr key={m.module}>
-                  <th scope="row" className="px-4 py-2.5 text-start font-medium text-navy">
-                    {MODULE_NAMES[m.module] ?? humanize(m.module)}
-                  </th>
-                  {data.actions.map((a) => {
-                    const perm = `${m.module}:${a}`;
-                    if (!m.actions.includes(a)) {
-                      return (
-                        <td key={a} className="px-3 py-2.5 text-center text-slate-300">
-                          —
-                        </td>
-                      );
-                    }
-                    const on = draft.includes(perm);
-                    return (
-                      <td key={a} className="px-3 py-2.5 text-center">
-                        <input
-                          type="checkbox"
-                          checked={on}
-                          disabled={!editable}
-                          onChange={() => toggle(perm)}
-                          aria-label={`${humanize(role)}: ${humanize(a)} ${MODULE_NAMES[m.module] ?? m.module}`}
-                          className={cn(
-                            'h-4 w-4 cursor-pointer rounded border-slate-300 accent-teal disabled:cursor-not-allowed',
-                          )}
-                        />
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption={`Permissions for ${humanize(role)}`}
+          rows={modules}
+          rowKey={(module) => module.module}
+          columns={[
+            {
+              key: 'module',
+              header: 'Module',
+              primary: true,
+              cell: (module) => MODULE_NAMES[module.module] ?? humanize(module.module),
+            },
+            ...actions.map((action) => ({
+              key: action,
+              header: humanize(action),
+              align: 'end' as const,
+              sortable: false,
+              cell: (module: (typeof modules)[number]) => {
+                const permission = `${module.module}:${action}`;
+                if (!module.actions.includes(action)) return <span className="text-slate-300">—</span>;
+                return (
+                  <input
+                    type="checkbox"
+                    checked={draft.includes(permission)}
+                    disabled={!editable}
+                    onChange={() => toggle(permission)}
+                    aria-label={`${humanize(role)}: ${humanize(action)} ${MODULE_NAMES[module.module] ?? module.module}`}
+                    className={cn(
+                      'h-4 w-4 cursor-pointer rounded border-slate-300 accent-teal disabled:cursor-not-allowed',
+                    )}
+                  />
+                );
+              },
+            })),
+          ]}
+        />
+
       </Card>
       {editable && (
         <div className="mt-4 flex flex-wrap gap-2">
@@ -188,3 +176,5 @@ export function RolesPage() {
     </div>
   );
 }
+
+
