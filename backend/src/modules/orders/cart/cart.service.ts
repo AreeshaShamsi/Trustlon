@@ -1,5 +1,3 @@
-import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
 import {
   BadRequestException,
   Injectable,
@@ -21,7 +19,7 @@ import type {
   StockStatus,
 } from '../../../../../shared/types/cart';
 import { checkCoupon } from './coupon-rules';
-import { Env } from '../../config/env';
+import { Env } from '../../../config/env';
 
 export type { CartView } from '../../../../../shared/types/cart';
 
@@ -56,7 +54,7 @@ export const purchasable = (p: CartRecord['items'][number]['product']): boolean 
 
 @Injectable()
 export class CartService {
-  constructor(private readonly prisma: PrismaService, @Optional() private readonly config?: ConfigService<Env, true>) {}
+  constructor(private readonly prisma: PrismaService, @Optional() private readonly config?: ConfigService<Env>) {}
 
   async record(shopper: Shopper, db: Prisma.TransactionClient = this.prisma): Promise<CartRecord | null> {
     if (shopper.kind === 'guest') {
@@ -239,9 +237,9 @@ export class CartService {
       subtotalPaise: subtotal,
       savingsPaise: itemsTotal - subtotal,
       hasUnavailableItems,
-      freeShippingThresholdPaise: this.config?.get('FREE_SHIPPING_THRESHOLD_PAISE', { infer: true }) ?? 100000,
-      prepaidDiscountBps: this.config?.get('PREPAID_DISCOUNT_BPS', { infer: true }) ?? 0,
-      emiMinimumPaise: this.config?.get('EMI_MINIMUM_PAISE', { infer: true }) ?? 300000,
+      freeShippingThresholdPaise: this.config?.get('FREE_SHIPPING_THRESHOLD_PAISE', 100000) ?? 100000,
+      prepaidDiscountBps: this.config?.get('PREPAID_DISCOUNT_BPS', 0) ?? 0,
+      emiMinimumPaise: this.config?.get('EMI_MINIMUM_PAISE', 300000) ?? 300000,
     };
   }
 

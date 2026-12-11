@@ -1,4 +1,4 @@
-import type { Address } from './address.types';
+import type { Address } from './address.types.js';
 
 export type PartnerType = 'dealer' | 'franchise' | 'b2b' | 'affiliate';
 export type PartnerStatus = 'pending' | 'active' | 'paused' | 'suspended';

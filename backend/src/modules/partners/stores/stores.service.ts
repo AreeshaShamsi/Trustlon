@@ -97,6 +97,8 @@ export class StoresService {
     await this.requireStore(slug);
     return this.products.list({
       ...query,
+      page: query.page,
+      pageSize: query.pageSize,
       store: [slug],
       sort: query.sort,
       radiusKm: 10,

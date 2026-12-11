@@ -20,7 +20,9 @@
     "dev:partner": "npm run dev -w @trustlon/partner-portal",
     "tokens:check": "node scripts/tokens-check.cjs",
     "lint": "npm run lint --workspaces --if-present",
-    "build": "npm run build --workspaces --if-present",
+    "build:shared": "npm run build --workspace=@trustlon/shared",
+    "build:consumers": "npm run build --workspace=@trustlon/api && npm run build --workspace=@trustlon/storefront && npm run build --workspace=seller-panel && npm run build --workspace=@trustlon/super-admin",
+    "build": "npm run build:shared && npm run build:consumers",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md}\""

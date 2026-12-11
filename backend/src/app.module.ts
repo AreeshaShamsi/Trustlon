@@ -33,6 +33,7 @@ import { WalletModule } from './modules/users/wallet/wallet.module';
 import { HealthController } from './modules/health/health.controller';
 import { PrismaModule } from './database/prisma.module';
 import { CheckoutModule } from './modules/orders/checkout/checkout.module';
+import { SellerModule } from './modules/seller/seller.module';
 
 @Module({
   imports: [
@@ -59,6 +60,7 @@ import { CheckoutModule } from './modules/orders/checkout/checkout.module';
     StoresModule,
     ShoppingModule,
     CheckoutModule,
+    SellerModule,
     MarketingModule,
     HomeModule,
     WalletModule,

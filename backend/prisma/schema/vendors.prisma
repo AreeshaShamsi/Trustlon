@@ -33,6 +33,27 @@ enum VendorStatus {
   SUSPENDED
 }
 
+enum VendorLegalEntityType {
+  PRIVATE_LIMITED
+  PUBLIC_LIMITED
+  LLP
+  PARTNERSHIP_FIRM
+  PROPRIETORSHIP
+  HUF
+  AOP
+  BOI
+  TRUST
+}
+
+enum VendorBrandStatus {
+  BRAND_OWNER
+  LICENSED_SELLER
+}
+
+enum VendorAddressType {
+  REGISTERED
+}
+
 /// A seller on the marketplace. Trustlon's own brand is a vendor with isPlatformOwned = true.
 model Vendor {
   standardDeliveryPaise Int @default(0) @map("standard_delivery_paise")
@@ -43,6 +64,9 @@ model Vendor {
   slug            String       @unique @db.VarChar(80)
   displayName     String       @map("display_name") @db.VarChar(120)
   legalName       String?      @map("legal_name") @db.VarChar(200)
+  legalEntityType VendorLegalEntityType? @map("legal_entity_type")
+  brandStatus     VendorBrandStatus? @map("brand_status")
+  brandOwnerName  String?      @map("brand_owner_name") @db.VarChar(120)
   /// GST registration number printed on the seller's tax invoices.
   gstin           String?      @db.VarChar(15)
   initials        String       @db.VarChar(4)
@@ -82,6 +106,8 @@ model Vendor {
   createdAt       DateTime     @default(now()) @map("created_at")
   updatedAt       DateTime     @updatedAt @map("updated_at")
   deletedAt       DateTime?    @map("deleted_at")
+  onboardingSubmittedAt DateTime? @map("onboarding_submitted_at")
+  onboardingCompletedAt DateTime? @map("onboarding_completed_at")
 
   owner     User?      @relation("VendorOwner", fields: [ownerId], references: [id])
   pickup    Pincode?   @relation(fields: [pickupPincode], references: [pincode])
@@ -89,6 +115,7 @@ model Vendor {
   subOrders SubOrder[]
   kyc         VendorKyc?
   documents   VendorDocument[]
+  addresses   VendorAddress[]
   notes       VendorNote[]
   trustScores VendorTrustScore[]
   storeBanners StoreBanner[]
@@ -98,7 +125,26 @@ model Vendor {
   @@index([status, isFeatured])
   @@index([pickupPincode])
   @@index([status, sameDayDelivery, pickupLat, pickupLng])
+  @@unique([gstin])
   @@map("vendors")
+}
+
+model VendorAddress {
+  id          String            @id @default(uuid()) @db.Uuid
+  vendorId    String            @map("vendor_id") @db.Uuid
+  addressType VendorAddressType @map("address_type")
+  addressLine String            @map("address_line") @db.VarChar(240)
+  city        String            @db.VarChar(80)
+  state       String            @db.VarChar(60)
+  pincode     String            @db.Char(6)
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  vendor Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@unique([vendorId, addressType])
+  @@index([state, pincode])
+  @@map("vendor_addresses")
 }
 
 enum VendorLeadStatus {

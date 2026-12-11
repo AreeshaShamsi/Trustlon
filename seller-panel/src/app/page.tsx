@@ -8,7 +8,7 @@ import { Chip } from '@/components/Chip';
 import { Field } from '@/components/Field';
 import { Stepper } from '@/components/Stepper';
 import { Logo } from '@/components/Logo';
-import { sendOtp, verifyOtp } from '@/lib/api';
+import { sendOtp, submitSellerOnboarding, verifyOtp } from '@/lib/api';
 import {
   extractPanFromGstin,
   getGstState,
@@ -20,6 +20,7 @@ import {
 
 type BrandStatus = 'Brand owner' | 'Licensed seller';
 type FormState = {
+  fullName: string;
   legalName: string;
   pan: string;
   entityChoice: string;
@@ -36,8 +37,10 @@ type FormState = {
   emailOtp: string;
   password: string;
   confirmPassword: string;
+  termsAccepted: boolean;
 };
 const initialState: FormState = {
+  fullName: '',
   legalName: '',
   pan: '',
   entityChoice: 'Private Limited',
@@ -54,6 +57,7 @@ const initialState: FormState = {
   emailOtp: '',
   password: '',
   confirmPassword: '',
+  termsAccepted: false,
 };
 const stepTitles = ['Business details', 'Verify contact', 'Create password'];
 
@@ -218,6 +222,10 @@ export default function Home() {
   const [created, setCreated] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [emailVerificationToken, setEmailVerificationToken] = useState('');
+  const [mobileVerificationToken, setMobileVerificationToken] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const update = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((current) => ({ ...current, [key]: value }));
   const pan = form.pan.toUpperCase();
@@ -227,6 +235,7 @@ export default function Home() {
   const gstState = extractPanFromGstin(gstin) ? getGstState(gstin) : '';
   const businessErrors = useMemo(
     () => ({
+      fullName: form.fullName.trim().length < 2 ? 'Enter the account owner name.' : '',
       legalName:
         form.legalName.trim().length < 3
           ? 'Enter the legal entity name with at least 3 characters.'
@@ -264,45 +273,108 @@ export default function Home() {
         : '',
     confirmPassword:
       form.password !== form.confirmPassword ? 'Confirm password must match the password.' : '',
+    termsAccepted: !form.termsAccepted ? 'Accept the Terms of Service and Privacy Policy.' : '',
   };
   const businessValid = Object.values(businessErrors).every((error) => !error);
   const contactValid = Object.values(contactErrors).every((error) => !error);
   const passwordValid = Object.values(passwordErrors).every((error) => !error);
   const markAttempted = () =>
     setAttempted((current) => current.map((value, index) => (index === step ? true : value)));
-  const continueStep = () => {
+  const continueStep = async () => {
     markAttempted();
     const valid = step === 0 ? businessValid : step === 1 ? contactValid : passwordValid;
     if (!valid) return;
     if (step < 2) setStep(step + 1);
-    else createAccount();
+    else await createAccount();
   };
   const send = async (channel: 'mobile' | 'email') => {
     setSending(channel);
-    await sendOtp(channel, channel === 'mobile' ? form.mobile : form.email);
-    if (channel === 'mobile') setMobileSent(true);
-    else setEmailSent(true);
-    setSending(null);
+    try {
+      await sendOtp(
+        channel === 'mobile' ? 'SMS' : 'EMAIL',
+        channel === 'mobile' ? form.mobile : form.email,
+      );
+      if (channel === 'mobile') setMobileSent(true);
+      else setEmailSent(true);
+      setSubmitError('');
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : 'Could not send the verification code.',
+      );
+    } finally {
+      setSending(null);
+    }
   };
   const verify = async (channel: 'mobile' | 'email') => {
     const value = channel === 'mobile' ? form.mobile : form.email;
     const code = channel === 'mobile' ? form.mobileOtp : form.emailOtp;
-    const valid = await verifyOtp(channel, value, code);
-    if (valid) {
-      if (channel === 'mobile') setMobileVerified(true);
-      else setEmailVerified(true);
+    try {
+      const result = await verifyOtp(channel === 'mobile' ? 'SMS' : 'EMAIL', value, code);
+      if (channel === 'mobile') {
+        setMobileVerified(true);
+        setMobileVerificationToken(result.verificationToken);
+      } else {
+        setEmailVerified(true);
+        setEmailVerificationToken(result.verificationToken);
+      }
+      setSubmitError('');
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : 'The verification code is invalid or expired.',
+      );
     }
   };
-  const createAccount = () => {
-    const session = Object.fromEntries(
-      Object.entries(form).filter(([key]) => key !== 'password' && key !== 'confirmPassword'),
-    );
-    localStorage.setItem(
-      'trustlon_session',
-      JSON.stringify({ ...session, pan, gstin, entityCategory: category, state: gstState }),
-    );
-    setCreated(true);
-    setTimeout(() => router.replace('/dashboard'), 2000);
+  const createAccount = async () => {
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      const result = await submitSellerOnboarding({
+        fullName: form.fullName.trim(),
+        legalName: form.legalName.trim(),
+        entityType:
+          entityChoice === 'Private Limited'
+            ? 'PRIVATE_LIMITED'
+            : entityChoice === 'Public Limited'
+              ? 'PUBLIC_LIMITED'
+              : entityChoice === 'LLP'
+                ? 'LLP'
+                : entityChoice === 'Partnership firm'
+                  ? 'PARTNERSHIP_FIRM'
+                  : undefined,
+        gstin,
+        address: form.address.trim(),
+        city: form.city.trim(),
+        state: gstState,
+        pincode: form.pin,
+        brandStatus: form.brandStatus === 'Brand owner' ? 'BRAND_OWNER' : 'LICENSED_SELLER',
+        brandOwnerName: form.brandOwnerName.trim() || undefined,
+        email: form.email.trim(),
+        mobile: form.mobile,
+        password: form.password,
+        emailVerificationToken,
+        mobileVerificationToken,
+        termsAccepted: true,
+      });
+      localStorage.setItem(
+        'trustlon_session',
+        JSON.stringify({
+          legalName: form.legalName,
+          fullName: result.user.fullName,
+          pan,
+          gstin,
+          state: gstState,
+          brandStatus: form.brandStatus,
+        }),
+      );
+      setCreated(true);
+      setTimeout(() => router.replace('/dashboard'), 2000);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : 'Could not create the seller account.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
   const inputError = attempted[step];
   const entityChoice =
@@ -392,6 +464,14 @@ export default function Home() {
             </div>
             {step === 0 && (
               <div className="grid gap-5">
+                <Field
+                  label="Account owner name"
+                  required
+                  value={form.fullName}
+                  onChange={(event) => update('fullName', event.target.value)}
+                  placeholder="Enter the account owner name"
+                  error={inputError ? businessErrors.fullName : undefined}
+                />
                 <Field
                   label="Legal entity name"
                   required
@@ -589,7 +669,11 @@ export default function Home() {
                       onClick={() => setShowPassword((visible) => !visible)}
                       className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-muted transition hover:bg-primary-soft hover:text-primary focus:outline-none focus:ring-2 focus:ring-focus/40"
                     >
-                      {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                      {showPassword ? (
+                        <EyeOff size={18} aria-hidden="true" />
+                      ) : (
+                        <Eye size={18} aria-hidden="true" />
+                      )}
                     </button>
                   </div>
                 </Field>
@@ -610,18 +694,41 @@ export default function Home() {
                     />
                     <button
                       type="button"
-                      aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                      aria-label={
+                        showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'
+                      }
                       aria-pressed={showConfirmPassword}
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => setShowConfirmPassword((visible) => !visible)}
                       className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-muted transition hover:bg-primary-soft hover:text-primary focus:outline-none focus:ring-2 focus:ring-focus/40"
                     >
-                      {showConfirmPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                      {showConfirmPassword ? (
+                        <EyeOff size={18} aria-hidden="true" />
+                      ) : (
+                        <Eye size={18} aria-hidden="true" />
+                      )}
                     </button>
                   </div>
                 </Field>
+                <label className="flex items-start gap-3 text-sm text-muted">
+                  <input
+                    type="checkbox"
+                    checked={form.termsAccepted}
+                    onChange={(event) => update('termsAccepted', event.target.checked)}
+                    className="mt-1 size-4 rounded border-border text-primary accent-primary focus:ring-focus"
+                  />
+                  <span>
+                    I accept the Terms of Service and Privacy Policy.
+                    {inputError && passwordErrors.termsAccepted && (
+                      <span className="mt-1 block text-xs text-error">
+                        {passwordErrors.termsAccepted}
+                      </span>
+                    )}
+                  </span>
+                </label>
               </div>
             )}
+            {submitError && <ErrorText>{submitError}</ErrorText>}
             <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
               <button
                 type="button"
@@ -634,9 +741,10 @@ export default function Home() {
               <button
                 type="button"
                 onClick={continueStep}
+                disabled={submitting}
                 className="min-h-12 rounded-xl bg-primary px-5 font-semibold text-on-primary transition hover:bg-primary-hover"
               >
-                {step === 2 ? 'Create account' : 'Continue'}
+                {submitting ? 'Creating account…' : step === 2 ? 'Create account' : 'Continue'}
               </button>
             </div>
           </section>
