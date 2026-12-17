@@ -1,12 +1,13 @@
 import type { NextConfig } from 'next';
 import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
-import { backendUrl } from './src/lib/api-url';
+import { backendConfigured, backendUrl } from './src/lib/api-url';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ['@trustlon/design-system', '@trustlon/shared'],
   async rewrites() {
+    if (!backendConfigured()) return [];
     return [{ source: '/api/v1/:path*', destination: backendUrl('/:path*') }];
   },
 };

@@ -19,6 +19,7 @@ enum VendorDocumentType {
   CANCELLED_CHEQUE
   ADDRESS_PROOF
   BRAND_AUTHORISATION
+  TRADEMARK_CERTIFICATE
   OTHER
 }
 
@@ -31,6 +32,13 @@ enum VendorStatus {
   PENDING
   ACTIVE
   SUSPENDED
+}
+
+enum BrandOnboardingStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
 }
 
 enum VendorLegalEntityType {
@@ -62,7 +70,8 @@ model Vendor {
   deliveryGstRateBps Int? @map("delivery_gst_rate_bps")
   id              String       @id @default(uuid()) @db.Uuid
   slug            String       @unique @db.VarChar(80)
-  displayName     String       @map("display_name") @db.VarChar(120)
+  displayName     String       @unique @map("display_name") @db.VarChar(120)
+  category        String?      @db.VarChar(80)
   legalName       String?      @map("legal_name") @db.VarChar(200)
   legalEntityType VendorLegalEntityType? @map("legal_entity_type")
   brandStatus     VendorBrandStatus? @map("brand_status")
@@ -75,6 +84,9 @@ model Vendor {
   logoUrl         String?      @map("logo_url")
   bannerUrl       String?      @map("banner_url")
   status          VendorStatus @default(PENDING)
+  onboardingStatus BrandOnboardingStatus @default(DRAFT) @map("onboarding_status")
+  onboardingStep  Int           @default(1) @map("onboarding_step")
+  onboardingRejectionReason String? @map("onboarding_rejection_reason") @db.VarChar(500)
   kycApprovedAt   DateTime?    @map("kyc_approved_at")
   isPlatformOwned Boolean      @default(false) @map("is_platform_owned")
   isVerified      Boolean      @default(false) @map("is_verified")
@@ -118,6 +130,7 @@ model Vendor {
   addresses   VendorAddress[]
   notes       VendorNote[]
   trustScores VendorTrustScore[]
+  onboardingHistory BrandOnboardingHistory[]
   storeBanners StoreBanner[]
   storeCollections StoreCollection[]
   storeFollowers StoreFollow[]
@@ -125,7 +138,8 @@ model Vendor {
   @@index([status, isFeatured])
   @@index([pickupPincode])
   @@index([status, sameDayDelivery, pickupLat, pickupLng])
-  @@unique([gstin])
+  @@index([ownerId, onboardingStatus])
+  @@index([onboardingStatus, onboardingSubmittedAt])
   @@map("vendors")
 }
 
@@ -185,6 +199,7 @@ model VendorKyc {
   gstin              String?     @db.VarChar(15)
   gstinLegalName     String?     @map("gstin_legal_name") @db.VarChar(200)
   gstinCheck         CheckResult @default(PENDING) @map("gstin_check")
+  trademarkInformation String?   @map("trademark_information") @db.VarChar(500)
   bankAccountLast4   String?     @map("bank_account_last4") @db.VarChar(4)
   /// Full account number, encrypted with DATA_ENCRYPTION_KEY.
   bankAccountEnc     String?     @map("bank_account_enc") @db.VarChar(200)
@@ -206,6 +221,22 @@ model VendorKyc {
 
   @@index([status, submittedAt])
   @@map("vendor_kyc")
+}
+
+model BrandOnboardingHistory {
+  id          String                @id @default(uuid()) @db.Uuid
+  vendorId    String                @map("vendor_id") @db.Uuid
+  status      BrandOnboardingStatus
+  step        Int
+  remarks     String?               @db.VarChar(500)
+  changedAt   DateTime              @default(now()) @map("changed_at")
+  changedById String?               @map("changed_by_id") @db.Uuid
+
+  vendor Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId, changedAt])
+  @@index([status, changedAt])
+  @@map("brand_onboarding_history")
 }
 
 /// KYC and business documents. Files live in FileStorage under vendors/<vendorId>/.

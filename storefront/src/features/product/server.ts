@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { backendUrl } from '@/lib/api-url';
+import { backendConfigured, backendUrl } from '@/lib/api-url';
 import { parseProductPayload } from './data';
 export const loadProduct = cache(async (slug: string) => {
   if (process.env.NODE_ENV === 'development' && slug.startsWith('demo-')) {
@@ -11,6 +11,7 @@ export const loadProduct = cache(async (slug: string) => {
         similar: mockProducts.filter((p) => product.related?.similar?.includes(p.id)),
       };
   }
+  if (!backendConfigured()) return null;
   const response = await fetch(backendUrl(`/products/${encodeURIComponent(slug)}`), {
     cache: 'no-store',
     signal: AbortSignal.timeout(8000),

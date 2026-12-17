@@ -7,6 +7,7 @@ import {
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
   KycStatus,
+  BrandOnboardingStatus,
   Prisma,
   ProductStatus,
   SubOrderStatus,
@@ -331,9 +332,12 @@ export class AdminVendorsService {
         where: { id: vendorId },
         data: {
           kycApprovedAt: now,
+          onboardingStatus: BrandOnboardingStatus.APPROVED,
+          onboardingRejectionReason: null,
           ...(kyc.vendor.status === VendorStatus.PENDING ? { status: VendorStatus.ACTIVE } : {}),
         },
       });
+      await tx.brandOnboardingHistory.create({ data: { vendorId, status: BrandOnboardingStatus.APPROVED, step: 4, changedById: actor.id, remarks: dto.reason ?? undefined } });
       await this.audit.log(
         actor,
         {
@@ -365,6 +369,8 @@ export class AdminVendorsService {
           reviewNote: dto.note ?? null,
         },
       });
+      await tx.vendor.update({ where: { id: vendorId }, data: { onboardingStatus: BrandOnboardingStatus.REJECTED, onboardingRejectionReason: dto.note ?? dto.reasons.join('; ') } });
+      await tx.brandOnboardingHistory.create({ data: { vendorId, status: BrandOnboardingStatus.REJECTED, step: 4, changedById: actor.id, remarks: dto.note ?? dto.reasons.join('; ') } });
       await this.audit.log(
         actor,
         {

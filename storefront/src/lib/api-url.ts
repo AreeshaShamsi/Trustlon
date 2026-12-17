@@ -1,6 +1,11 @@
 /** Browser requests stay same-origin so refresh cookies keep their existing behavior. */
 export const API_PROXY_PATH = '/api/v1';
 
+/** The storefront can render its public shell without the API during local setup. */
+export function backendConfigured(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_API_URL?.trim());
+}
+
 /** Shared upstream for the Next.js proxy, server rendering, and middleware. */
 export function backendUrl(path: string): string {
   const configured = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, '');

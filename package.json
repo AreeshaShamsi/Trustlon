@@ -3,7 +3,16 @@
   "private": true,
   "version": "0.1.0",
   "description": "Trustlon Marketplace monorepo",
-  "workspaces": ["backend", "storefront", "super-admin", "seller-panel", "apps/*", "frontend/*", "packages/*", "shared/design-system"],
+  "workspaces": [
+    "backend",
+    "storefront",
+    "super-admin",
+    "seller-panel",
+    "apps/*",
+    "frontend/*",
+    "packages/*",
+    "shared/design-system"
+  ],
   "engines": {
     "node": ">=20.11"
   },
@@ -23,13 +32,14 @@
     "build:shared": "npm run build --workspace=@trustlon/shared",
     "build:consumers": "npm run build --workspace=@trustlon/api && npm run build --workspace=@trustlon/storefront && npm run build --workspace=seller-panel && npm run build --workspace=@trustlon/super-admin",
     "build": "npm run build:shared && npm run build:consumers",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md}\""
   },
   "dependencies": {
     "ag-grid-community": "^36.3.0",
-    "ag-grid-react": "^36.3.0"
+    "ag-grid-react": "^36.3.0",
+    "next-intl": "^4.17.3"
   },
   "devDependencies": {
     "prettier": "^3.3.3"

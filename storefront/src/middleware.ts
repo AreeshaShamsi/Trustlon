@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { backendUrl } from './lib/api-url';
+import { backendConfigured, backendUrl } from './lib/api-url';
 
 /**
  * Redirects set in Admin › Marketing › SEO (e.g. an old category address to the new one).
@@ -12,6 +12,7 @@ let cache: { at: number; redirects: Redirects } | null = null;
 let pending: Promise<Redirects> | null = null;
 
 async function redirects(): Promise<Redirects> {
+  if (!backendConfigured()) return {};
   if (cache && Date.now() - cache.at < TTL_MS) return cache.redirects;
   pending ??= fetch(backendUrl('/site/redirects'), { signal: AbortSignal.timeout(1500) })
     .then((response) => (response.ok ? response.json() : { redirects: cache?.redirects ?? {} }))

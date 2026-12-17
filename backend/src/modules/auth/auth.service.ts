@@ -7,7 +7,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { OtpChannel, OtpPurpose, Prisma, User, UserStatus } from '@prisma/client';
+import { OtpChannel, OtpPurpose, Prisma, User, UserRole, UserStatus } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { createHash, randomBytes } from 'crypto';
 import { Identifier, parseIdentifier, phoneRegion } from '../../utils/identifier';
@@ -109,12 +109,27 @@ export class AuthService {
   }
 
   async signup(dto: SignupDto, meta: RequestMeta): Promise<IssuedSession> {
-    const [emailProof, mobileProof] = await Promise.all([
-      this.sessions.readVerificationToken(dto.emailVerificationToken, OtpPurpose.SIGNUP),
-      this.sessions.readVerificationToken(dto.mobileVerificationToken, OtpPurpose.SIGNUP),
-    ]);
-    if (emailProof.target !== dto.email || mobileProof.target !== dto.mobile) {
-      throw new UnauthorizedException(MESSAGES.VERIFICATION_EXPIRED);
+    return this.completeSignup(dto, meta, UserRole.CUSTOMER);
+  }
+
+  async signupSeller(dto: SignupDetailsDto, meta: RequestMeta): Promise<IssuedSession> {
+    return this.completeSignup(dto, meta, UserRole.VENDOR_OWNER);
+  }
+
+  private async completeSignup(
+    dto: SignupDetailsDto | SignupDto,
+    meta: RequestMeta,
+    role: UserRole,
+  ): Promise<IssuedSession> {
+    if (role === UserRole.CUSTOMER) {
+      const verifiedDto = dto as SignupDto;
+      const [emailProof, mobileProof] = await Promise.all([
+        this.sessions.readVerificationToken(verifiedDto.emailVerificationToken, OtpPurpose.SIGNUP),
+        this.sessions.readVerificationToken(verifiedDto.mobileVerificationToken, OtpPurpose.SIGNUP),
+      ]);
+      if (emailProof.target !== dto.email || mobileProof.target !== dto.mobile) {
+        throw new UnauthorizedException(MESSAGES.VERIFICATION_EXPIRED);
+      }
     }
 
     await this.assertAvailable({ type: 'email', value: dto.email });
@@ -135,6 +150,7 @@ export class AuthService {
       termsAcceptedAt: now,
       marketingOptIn: dto.marketingOptIn ?? false,
       lastLoginAt: now,
+      role,
       referredBy: referredById ? { connect: { id: referredById } } : undefined,
     });
 

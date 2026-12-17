@@ -9,6 +9,9 @@ import {
   Length,
   Matches,
   MaxLength,
+  IsBoolean,
+  IsInt,
+  Min,
 } from 'class-validator';
 import { OtpChannel, OtpPurpose, VendorBrandStatus, VendorLegalEntityType } from '@prisma/client';
 import { PASSWORD_PATTERN, PASSWORD_RULE_MESSAGE } from '../auth/auth.constants';
@@ -16,8 +19,6 @@ import {
   EMAIL_PATTERN,
   normalizeEmail,
   normalizeMobile,
-  PERSON_NAME,
-  PERSON_NAME_MESSAGE,
 } from '../../utils/identifier';
 import { INDIAN_STATES } from '../users/addresses/dto';
 
@@ -74,12 +75,6 @@ export class SellerGstinDto {
 }
 
 export class SellerOnboardingDto {
-  @Transform(trim)
-  @IsString()
-  @Length(2, 100)
-  @Matches(PERSON_NAME, { message: PERSON_NAME_MESSAGE })
-  fullName!: string;
-
   @Transform(trim)
   @IsString()
   @Length(3, 200)
@@ -154,4 +149,107 @@ export class SellerLoginDto {
   @IsString()
   @MaxLength(72)
   password!: string;
+}
+
+export class CreateBrandDto {
+  @Transform(trim)
+  @IsString()
+  @Length(2, 120)
+  name!: string;
+
+  @Transform(trim)
+  @IsString()
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  @Length(2, 80)
+  slug!: string;
+
+  @Transform(trim)
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  category?: string;
+}
+
+export class SaveBrandOnboardingDto {
+  @IsInt()
+  @Min(1)
+  step!: number;
+
+  @Transform(trim)
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  name?: string;
+
+  @Transform(trim)
+  @IsOptional()
+  @IsString()
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  @MaxLength(80)
+  slug?: string;
+
+  @Transform(trim)
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  category?: string;
+
+  @Transform(upper)
+  @IsOptional()
+  @IsString()
+  @Length(10, 10)
+  @Matches(/^[A-Z]{5}[0-9]{4}[A-Z]$/)
+  pan?: string;
+
+  @Transform(upper)
+  @IsOptional()
+  @IsString()
+  @Length(15, 15)
+  gstin?: string;
+
+  @Transform(trim)
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  trademarkInformation?: string;
+
+  @Transform(trim)
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  accountHolderName?: string;
+
+  @Transform(trim)
+  @IsOptional()
+  @IsString()
+  @Length(9, 20)
+  accountNumber?: string;
+
+  @Transform(trim)
+  @IsOptional()
+  @IsString()
+  @Length(9, 20)
+  confirmAccountNumber?: string;
+
+  @Transform(upper)
+  @IsOptional()
+  @IsString()
+  @Matches(/^[A-Z]{4}0[A-Z0-9]{6}$/)
+  ifsc?: string;
+
+  @Transform(trim)
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  bankName?: string;
+
+  @Transform(trim)
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  branchName?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  declarationAccepted?: boolean;
 }

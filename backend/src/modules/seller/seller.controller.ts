@@ -5,6 +5,9 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Patch,
+  Param,
+  ParseUUIDPipe,
   Req,
   Res,
   UseGuards,
@@ -17,9 +20,14 @@ import { AuthUser } from '../../middlewares/auth/auth-user';
 import { JwtAuthGuard } from '../../middlewares/auth/jwt-auth.guard';
 import { RolesGuard } from '../../middlewares/auth/roles.guard';
 import { RefreshCookie } from '../auth/refresh-cookie';
+import { AuthService } from '../auth/auth.service';
+import { toPublicUser } from '../auth/auth.presenter';
+import { SignupDetailsDto } from '../auth/dto/auth.dto';
 import { SellerService } from './seller.service';
 import {
   SellerAvailabilityDto,
+  CreateBrandDto,
+  SaveBrandOnboardingDto,
   SellerGstinDto,
   SellerLoginDto,
   SellerOnboardingDto,
@@ -31,6 +39,7 @@ import {
 export class SellerController {
   constructor(
     private readonly seller: SellerService,
+    private readonly auth: AuthService,
     private readonly cookie: RefreshCookie,
   ) {}
 
@@ -53,6 +62,22 @@ export class SellerController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   verifyOtp(@Body() dto: SellerOtpVerifyDto) {
     return this.seller.verifyOtp(dto);
+  }
+
+  @Post('auth/signup')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  async signup(
+    @Body() dto: SignupDetailsDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const result = await this.auth.signupSeller(dto, meta(req));
+    this.setRefreshCookie(result, res);
+    return {
+      accessToken: result.accessToken,
+      expiresInSeconds: result.accessTokenExpiresIn,
+      user: toPublicUser(result.user),
+    };
   }
 
   @Post('onboarding/gstin/verify')
@@ -106,6 +131,48 @@ export class SellerController {
   @Roles(UserRole.VENDOR_OWNER)
   status(@CurrentUser() user: AuthUser) {
     return this.seller.status(user.id);
+  }
+
+  @Get('brands')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.VENDOR_OWNER)
+  brands(@CurrentUser() user: AuthUser) {
+    return this.seller.brands(user.id);
+  }
+
+  @Get('brands/:brandId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.VENDOR_OWNER)
+  brandDetails(@CurrentUser() user: AuthUser, @Param('brandId', ParseUUIDPipe) brandId: string) {
+    return this.seller.brandDetails(user.id, brandId);
+  }
+
+  @Post('brands')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.VENDOR_OWNER)
+  createBrand(@CurrentUser() user: AuthUser, @Body() dto: CreateBrandDto) {
+    return this.seller.createBrand(user.id, dto);
+  }
+
+  @Patch('brands/:brandId/onboarding')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.VENDOR_OWNER)
+  saveBrandStep(@CurrentUser() user: AuthUser, @Param('brandId', ParseUUIDPipe) brandId: string, @Body() dto: SaveBrandOnboardingDto) {
+    return this.seller.saveBrandStep(user.id, brandId, dto);
+  }
+
+  @Post('brands/:brandId/submit')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.VENDOR_OWNER)
+  submitBrand(@CurrentUser() user: AuthUser, @Param('brandId', ParseUUIDPipe) brandId: string) {
+    return this.seller.submitBrand(user.id, brandId);
+  }
+
+  @Post('brands/:brandId/resubmit')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.VENDOR_OWNER)
+  resubmitBrand(@CurrentUser() user: AuthUser, @Param('brandId', ParseUUIDPipe) brandId: string) {
+    return this.seller.resubmitBrand(user.id, brandId);
   }
 
   @Post('auth/logout')

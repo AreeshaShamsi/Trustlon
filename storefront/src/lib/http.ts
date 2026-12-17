@@ -1,4 +1,4 @@
-import { API_PROXY_PATH as API_BASE } from './api-url';
+import { API_PROXY_PATH as API_BASE, backendConfigured } from './api-url';
 
 export class ApiError extends Error {
   constructor(
@@ -57,6 +57,9 @@ interface RequestOptions {
 }
 
 export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  if (!backendConfigured()) {
+    throw new ApiError(503, 'Storefront API is not configured. Set NEXT_PUBLIC_API_URL to enable API features.');
+  }
   const send = (token: string | null) =>
     fetch(`${API_BASE}${path}`, {
       method: options.method ?? 'GET',
@@ -101,6 +104,9 @@ export async function apiDownload(
   fallbackFileName: string,
   method: 'GET' | 'POST' = 'GET',
 ): Promise<void> {
+  if (!backendConfigured()) {
+    throw new ApiError(503, 'Storefront API is not configured. Set NEXT_PUBLIC_API_URL to enable API features.');
+  }
   const send = (token: string | null) =>
     fetch(`${API_BASE}${path}`, {
       method,

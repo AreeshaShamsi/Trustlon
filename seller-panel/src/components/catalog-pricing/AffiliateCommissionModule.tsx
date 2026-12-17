@@ -1,0 +1,61 @@
+'use client';
+
+import { useMemo, useState, type FormEvent } from 'react';
+import { Edit2, Package, Plus, Trash2 } from 'lucide-react';
+import { DataTable, type DataTableColumn } from '@trustlon/design-system/components';
+import { PageHeader } from '@/components/shell/PageHeader';
+import { CatalogCard, CatalogToolbar, EmptyState, FormDialog, Notice, SelectControl, inputClass, primaryButton } from '@/components/catalog/CatalogShared';
+import { ConfirmDeleteDialog, FieldLabel, FormActions, PricingFormError, PricingStatusBadge, PricingSummary } from './CatalogPricingShared';
+import { catalogPricingProducts, initialCommissionRules, type CommissionRule, type CommissionType, type PricingStatus } from './catalog-pricing-data';
+
+const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+const dateLabel = (value: string) => new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(`${value}T00:00:00`));
+const commissionAmount = (row: Pick<CommissionRule, 'type' | 'value' | 'samplePrice' | 'maxCommission'>) => Math.min(row.type === 'Percentage' ? row.samplePrice * row.value / 100 : row.value, row.maxCommission);
+
+export function AffiliateCommissionModule() {
+  const [rows, setRows] = useState(initialCommissionRules);
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('');
+  const [affiliate, setAffiliate] = useState('');
+  const [commissionType, setCommissionType] = useState('');
+  const [status, setStatus] = useState('');
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editing, setEditing] = useState<CommissionRule | null>(null);
+  const [deleteRow, setDeleteRow] = useState<CommissionRule | null>(null);
+  const [formType, setFormType] = useState<CommissionType>('Percentage');
+  const [formValue, setFormValue] = useState(0);
+  const [maxCommissionDraft, setMaxCommissionDraft] = useState(0);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const categories = Array.from(new Set(rows.map((row) => row.category)));
+  const affiliates = Array.from(new Set(rows.map((row) => row.affiliate)));
+  const filteredRows = useMemo(() => rows.filter((row) => { const query = search.toLowerCase(); return (!query || `${row.product} ${row.sku}`.toLowerCase().includes(query)) && (!category || row.category === category) && (!affiliate || row.affiliate === affiliate) && (!commissionType || row.type === commissionType) && (!status || row.status === status); }), [rows, search, category, affiliate, commissionType, status]);
+  const openNew = () => { setEditing(null); setFormType('Percentage'); setFormValue(0); setMaxCommissionDraft(0); setError(''); setDialogOpen(true); };
+  const openEdit = (row: CommissionRule) => { setEditing(row); setFormType(row.type); setFormValue(row.value); setMaxCommissionDraft(row.maxCommission); setError(''); setDialogOpen(true); };
+  const save = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault(); const data = new FormData(event.currentTarget); const maxCommission = Number(data.get('maxCommission'));
+    if (formValue < 0 || (formType === 'Percentage' && formValue > 100) || maxCommission < 0) { setError(formType === 'Percentage' ? 'Percentage commission must be between 0 and 100.' : 'Commission values cannot be negative.'); return; }
+    const product = catalogPricingProducts.find((item) => item.sku === String(data.get('sku')));
+    const next: CommissionRule = { id: editing?.id ?? `COM-${String(rows.length + 1).padStart(3, '0')}`, product: product?.label ?? '', sku: String(data.get('sku')), category: String(data.get('category')), affiliate: String(data.get('affiliate')).trim(), override: Boolean(data.get('override')), type: formType, value: formValue, maxCommission, effectiveFrom: String(data.get('effectiveFrom')), effectiveUntil: String(data.get('effectiveUntil')), status: String(data.get('status')) as PricingStatus, samplePrice: product?.price ?? 0 };
+    if (!next.affiliate || !next.sku) { setError('Complete the product and affiliate fields before saving.'); return; }
+    setRows((current) => editing ? current.map((row) => row.id === editing.id ? next : row) : [next, ...current]); setDialogOpen(false); setNotice(`${next.product} commission rule was ${editing ? 'updated' : 'created'}.`);
+  };
+
+  const columns: DataTableColumn<CommissionRule>[] = [
+    { key: 'image', header: 'Product Image', width: 90, cell: (row) => <span className="grid size-9 place-items-center rounded-lg bg-primary-soft text-primary" aria-label={`${row.product} image`}><Package size={18} /></span> },
+    { key: 'product', header: 'Product Name', primary: true, minWidth: 190, flex: 1.5, cell: (row) => <p className="font-semibold text-text">{row.product}</p>, sortValue: (row) => row.product },
+    { key: 'sku', header: 'SKU', minWidth: 120, cell: (row) => <span className="font-mono text-xs text-muted">{row.sku}</span> },
+    { key: 'category', header: 'Category', minWidth: 140, cell: (row) => row.category },
+    { key: 'affiliate', header: 'Affiliate / Group', minWidth: 190, cell: (row) => <div><p className="text-sm text-text">{row.affiliate}</p><p className="text-xs text-muted">{row.override ? 'Affiliate-specific override' : 'Default rule'}</p></div> },
+    { key: 'type', header: 'Commission Type', minWidth: 135, cell: (row) => row.type },
+    { key: 'value', header: 'Commission Value', minWidth: 130, align: 'end', cell: (row) => row.type === 'Percentage' ? `${row.value}%` : money.format(row.value), sortValue: (row) => row.value },
+    { key: 'max', header: 'Maximum Commission', minWidth: 145, align: 'end', cell: (row) => money.format(row.maxCommission) },
+    { key: 'effective', header: 'Effective From', minWidth: 130, cell: (row) => dateLabel(row.effectiveFrom) },
+    { key: 'status', header: 'Status', width: 120, cell: (row) => <PricingStatusBadge status={row.status} /> },
+    { key: 'actions', header: 'Actions', width: 110, cell: (row) => <div className="flex gap-1"><button type="button" aria-label={`Edit ${row.product}`} onClick={() => openEdit(row)} className="grid size-9 place-items-center rounded-lg text-primary hover:bg-primary-soft"><Edit2 size={16} /></button><button type="button" aria-label={`Delete ${row.product}`} onClick={() => setDeleteRow(row)} className="grid size-9 place-items-center rounded-lg text-error hover:bg-error-soft"><Trash2 size={16} /></button></div> },
+  ];
+
+  return <div className="min-w-0"><PageHeader pathname="/dashboard/catalog/affiliate-commission" /><div className="space-y-6">{notice && <Notice onDismiss={() => setNotice('')}>{notice}</Notice>}<PricingSummary items={[{ label: 'Total Commission Rules', value: rows.length, detail: 'SKU-level rules configured' }, { label: 'Active Rules', value: rows.filter((row) => row.status === 'Active').length, detail: 'Currently in effect' }, { label: 'Products Covered', value: new Set(rows.map((row) => row.sku)).size, detail: 'Unique products covered' }, { label: 'Average Commission Rate', value: `${(rows.filter((row) => row.type === 'Percentage').reduce((sum, row) => sum + row.value, 0) / Math.max(1, rows.filter((row) => row.type === 'Percentage').length)).toFixed(1)}%`, detail: 'Percentage rules only' }]} /><CatalogCard title="SKU commission rules" description="Configure default and affiliate-specific payout structures for every product." action={<button type="button" onClick={openNew} className={primaryButton}><Plus size={17} />Add Commission Rule</button>}><CatalogToolbar search={search} onSearch={setSearch} searchPlaceholder="Search by product name or SKU"><SelectControl label="Category" value={category} onChange={setCategory} options={categories} /><SelectControl label="Affiliate" value={affiliate} onChange={setAffiliate} options={affiliates} /><SelectControl label="Commission type" value={commissionType} onChange={setCommissionType} options={['Percentage', 'Fixed amount']} /><SelectControl label="Status" value={status} onChange={setStatus} options={['Active', 'Draft', 'Needs review', 'Expired']} /></CatalogToolbar><div className="mt-5"><DataTable columns={columns} rows={filteredRows} rowKey={(row) => row.id} caption="Affiliate commission rules" pagination pageSize={8} empty={<EmptyState title="No commission rules found" description="Adjust the filters or add a commission rule." action={<button type="button" onClick={openNew} className={`${primaryButton} mt-4`}><Plus size={16} />Add Commission Rule</button>} />} /></div></CatalogCard>
+    <FormDialog open={dialogOpen} title={editing ? 'Edit commission rule' : 'Add commission rule'} onClose={() => setDialogOpen(false)}><form key={editing?.id ?? 'new'} onSubmit={save} className="grid gap-4 sm:grid-cols-2">{error && <div className="sm:col-span-2"><PricingFormError>{error}</PricingFormError></div>}<FieldLabel label="Product / SKU" required><select name="sku" required defaultValue={editing?.sku ?? catalogPricingProducts[0].sku} className={inputClass}>{catalogPricingProducts.map((product) => <option key={product.sku} value={product.sku}>{product.label} ({product.sku})</option>)}</select></FieldLabel><FieldLabel label="Category" required><input name="category" required defaultValue={editing?.category ?? catalogPricingProducts[0].category} className={inputClass} /></FieldLabel><FieldLabel label="Affiliate / Affiliate Group" required><input name="affiliate" required defaultValue={editing?.affiliate} placeholder="Default affiliate rule or group" className={inputClass} /></FieldLabel><FieldLabel label="Commission Type" required><select name="type" value={formType} onChange={(event) => setFormType(event.target.value as CommissionType)} className={inputClass}><option>Percentage</option><option>Fixed amount</option></select></FieldLabel><FieldLabel label={formType === 'Percentage' ? 'Commission Value (%)' : 'Commission Value (INR)'} required><input name="value" type="number" min="0" max={formType === 'Percentage' ? 100 : undefined} step="0.1" required value={formValue} onChange={(event) => setFormValue(Number(event.target.value))} className={inputClass} /></FieldLabel><FieldLabel label="Maximum Commission (INR)" required><input name="maxCommission" type="number" min="0" required value={maxCommissionDraft} onChange={(event) => setMaxCommissionDraft(Number(event.target.value))} className={inputClass} /></FieldLabel><FieldLabel label="Effective From" required><input name="effectiveFrom" type="date" required defaultValue={editing?.effectiveFrom ?? '2026-12-14'} className={inputClass} /></FieldLabel><FieldLabel label="Effective Until" required><input name="effectiveUntil" type="date" required defaultValue={editing?.effectiveUntil ?? '2026-12-31'} className={inputClass} /></FieldLabel><FieldLabel label="Status" required><select name="status" defaultValue={editing?.status ?? 'Draft'} className={inputClass}><option>Active</option><option>Draft</option><option>Needs review</option><option>Expired</option></select></FieldLabel><label className="flex items-center gap-2 self-end pb-2 text-sm text-text"><input name="override" type="checkbox" defaultChecked={editing?.override} className="size-4 accent-primary" />Affiliate-specific override</label><div className="rounded-xl border border-primary/20 bg-primary-soft p-3 sm:col-span-2"><p className="text-xs font-semibold uppercase tracking-wide text-primary">Commission preview</p><p className="mt-2 text-sm text-text">On a sample product price of {money.format(editing?.samplePrice ?? catalogPricingProducts[0].price)}, this rule pays <span className="font-semibold">{money.format(commissionAmount({ type: formType, value: formValue, samplePrice: editing?.samplePrice ?? catalogPricingProducts[0].price, maxCommission: maxCommissionDraft }))}</span>.</p></div><div className="sm:col-span-2"><FormActions onCancel={() => setDialogOpen(false)} submitLabel={editing ? 'Save changes' : 'Create commission rule'} /></div></form></FormDialog>
+    <ConfirmDeleteDialog open={Boolean(deleteRow)} label={deleteRow?.product ?? ''} onClose={() => setDeleteRow(null)} onConfirm={() => { if (deleteRow) { setRows((current) => current.filter((row) => row.id !== deleteRow.id)); setNotice(`${deleteRow.product} commission rule was deleted.`); } setDeleteRow(null); }} /></div></div>;
+}
